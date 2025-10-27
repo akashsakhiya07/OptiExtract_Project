@@ -1,0 +1,107 @@
+<!-- templates/history.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uploaded Files - OptiExtract</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    h2 {
+      color: #333;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 80%;
+      margin-top: 20px;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    th, td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+
+    tr:hover {
+      background-color: #f1f1f1;
+    }
+
+    #refreshBtn {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    #refreshBtn:hover {
+      background-color: #218838;
+    }
+  </style>
+</head>
+<body>
+  <h2>📄 Uploaded Files</h2>
+  <button id="refreshBtn" onclick="loadFiles()">🔄 Refresh</button>
+
+  <table id="filesTable">
+    <thead>
+      <tr>
+        <th>Original Filename</th>
+        <th>Size (Bytes)</th>
+        <th>Uploaded At</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    async function loadFiles() {
+      const response = await fetch("http://127.0.0.1:8000/files");
+      const files = await response.json();
+
+      const tbody = document.querySelector("#filesTable tbody");
+      tbody.innerHTML = "";
+
+      if (files.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='3'>No files uploaded yet.</td></tr>";
+        return;
+      }
+
+      files.forEach(file => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${file.original_filename}</td>
+          <td>${file.file_size_bytes}</td>
+          <td>${new Date(file.uploaded_at).toLocaleString()}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Automatically load files on page open
+    window.onload = loadFiles;
+  </script>
+</body>
+</html>
